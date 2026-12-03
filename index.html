@@ -1,604 +1,258 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Among Us Host Menu V5</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Among Us Role ESP</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* {box-sizing:border-box}
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle, #111c32, #070b13 75%);
-    color: white;
-    font-family: Arial, sans-serif;
+  margin:0;
+  background:#10111a;
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
 
-.menu {
-    position: absolute;
-    top: 10%;
-    left: 4%;
-    width: 92%;
-    max-width: 400px;
-    background: #111a2a;
-    border: 1px solid #29466e;
-    border-radius: 13px;
-    overflow: hidden;
-    box-shadow: 0 12px 35px #0009;
+/* Floating Goku ESP Button */
+#floatButton {
+  position:fixed;
+  right:18px;
+  top:45%;
+  width:68px;
+  height:68px;
+  border-radius:16px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 18px #087bff,0 4px 20px #0009;
+  z-index:9999;
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
 }
 
-.menu.closed {
-    display: none;
+#floatButton img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
 }
+
+/* Menu */
+#menu {
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:290px;
+  background:#1b1d2c;
+  border:1px solid #087bff;
+  border-radius:15px;
+  padding:18px;
+  box-shadow:0 0 25px #087bff55,0 10px 40px #000a;
+  z-index:9998;
+}
+
+.hidden {display:none!important}
 
 .header {
-    background: linear-gradient(110deg, #123b70, #1765b8);
-    padding: 17px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    touch-action: none;
-    user-select: none;
+  text-align:center;
+  font-weight:bold;
+  font-size:19px;
+  margin-bottom:18px;
+  color:#39aaff;
 }
 
-.header h2 {
-    font-size: 17px;
-    letter-spacing: 1px;
-    margin: 0;
-}
-
-.version {
-    color: #9ebce0;
-    font-size: 10px;
-}
-
-.tabs {
-    display: flex;
-    background: #142037;
-    border-bottom: 1px solid #29405f;
-}
-
-.tab {
-    flex: 1;
-    padding: 14px 2px;
-    color: #91a6c2;
-    background: transparent;
-    border: 0;
-    font-size: 11px;
-}
-
-.tab.active {
-    color: white;
-    border-bottom: 3px solid #3998ff;
-    background: #1b2d48;
-}
-
-.content {
-    padding: 15px;
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-}
-
-.section {
-    color: #64adff;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1.3px;
-    margin: 17px 0 10px;
-}
-
-.panel {
-    background: #19263a;
-    border: 1px solid #2b405e;
-    border-radius: 9px;
-    padding: 13px;
-    margin-bottom: 12px;
-}
-
-.option {
-    background: #19263a;
-    border: 1px solid #2b405e;
-    border-radius: 8px;
-    padding: 13px;
-    margin-bottom: 9px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
+.toggleRow {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#292c40;
+  padding:13px;
+  border-radius:9px;
 }
 
 .switch {
-    width: 42px;
-    height: 23px;
-    border: 0;
-    border-radius: 20px;
-    background: #46536a;
-    position: relative;
+  position:relative;
+  width:45px;
+  height:24px;
 }
 
-.switch::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 17px;
-    height: 17px;
-    background: white;
-    border-radius: 50%;
-    transition: .2s;
+.switch input {display:none}
+
+.slider {
+  position:absolute;
+  inset:0;
+  background:#555;
+  border-radius:30px;
+  cursor:pointer;
 }
 
-.switch.active {
-    background: #287ed5;
+.slider:before {
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  left:3px;
+  bottom:3px;
+  background:white;
+  border-radius:50%;
+  transition:.2s;
 }
 
-.switch.active::after {
-    left: 22px;
+input:checked + .slider {background:#087bff}
+
+input:checked + .slider:before {
+  transform:translateX(21px);
+}
+
+#status {
+  text-align:center;
+  color:#999;
+  font-size:12px;
+  margin:12px;
 }
 
 .player {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 3px;
-    border-bottom: 1px solid #30415a;
-    font-size: 13px;
-}
-
-.player:last-child {
-    border-bottom: 0;
+  padding:10px;
+  background:#292c40;
+  margin-top:7px;
+  border-radius:7px;
+  font-size:13px;
 }
 
 .role {
-    font-weight: bold;
+  float:right;
+  color:#39aaff;
+  font-weight:bold;
 }
 
-.impostor { color: #ff737d; }
-.scientist { color: #54b9ff; }
-.crewmate { color: #64d9a0; }
-.detective { color: #c5a0ff; }
-.engineer { color: #f0ca68; }
-
-.action {
-    width: 100%;
-    padding: 13px;
-    margin-top: 8px;
-    border: 0;
-    border-radius: 7px;
-    background: #2169b3;
-    color: white;
-    font-weight: bold;
-    font-size: 13px;
+.close {
+  width:100%;
+  border:0;
+  border-radius:8px;
+  padding:10px;
+  margin-top:13px;
+  background:#087bff;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
 }
-
-.action:active {
-    background: #164e89;
-}
-
-.secondary {
-    background: #263750;
-}
-
-.status {
-    text-align: center;
-    color: #91a6c2;
-    font-size: 11px;
-    margin: 14px 0;
-}
-
-.slider {
-    width: 100%;
-    accent-color: #3998ff;
-    margin-top: 15px;
-}
-
-.range-demo {
-    height: 145px;
-    background: #0e1726;
-    border: 1px solid #30415a;
-    border-radius: 9px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 12px;
-}
-
-.circle {
-    border: 2px solid #3998ff;
-    border-radius: 50%;
-    background: #3998ff19;
-    width: 70px;
-    height: 70px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #75baff;
-    font-size: 10px;
-}
-
-.footer {
-    padding: 13px;
-    text-align: center;
-    color: #71849f;
-    font-size: 10px;
-    border-top: 1px solid #263b57;
-}
-
-/* FLOATING GOKU BUTTON */
-
-.floating-button {
-    position: fixed;
-    right: 13px;
-    top: 48%;
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    border: 3px solid #62b5ff;
-    background: linear-gradient(145deg,#176bc1,#092e60);
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    box-shadow: 0 3px 15px #0009;
-    z-index: 9999;
-    cursor: pointer;
-    user-select: none;
-    transition: transform .15s, background .15s;
-}
-
-.floating-button:active {
-    transform: scale(.93);
-}
-
-.goku-symbol {
-    font-size: 23px;
-    font-weight: bold;
-    line-height: 24px;
-}
-
-.goku-label {
-    font-size: 8px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    margin-top: 2px;
-}
-
 </style>
 </head>
 
 <body>
 
-<!-- FLOATING BUTTON -->
+<!-- Goku Floating Toggle Button -->
+<div id="floatButton">
+  <img src="1000277326.png" alt="Goku Among Us ESP">
+</div>
 
-<button class="floating-button"
-    id="floatingButton"
-    onclick="toggleMenu()">
+<!-- ESP Hub -->
+<div id="menu" class="hidden">
 
-    <span class="goku-symbol">悟</span>
-    <span class="goku-label">GOKU</span>
+  <div class="header">AMONG US ROLE ESP</div>
 
-</button>
+  <div class="toggleRow">
+    <span>Role ESP</span>
 
-<!-- MAIN HUB -->
+    <label class="switch">
+      <input type="checkbox" id="espToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
 
-<div class="menu" id="menu">
+  <div id="status">ESP OFF</div>
 
-    <div class="header" id="header">
+  <div id="players" class="hidden">
+    <div class="player">Player 1 <span class="role">Impostor</span></div>
+    <div class="player">Player 2 <span class="role">Crewmate</span></div>
+    <div class="player">Player 3 <span class="role">Engineer</span></div>
+    <div class="player">Player 4 <span class="role">Scientist</span></div>
+    <div class="player">Player 5 <span class="role">Judge</span></div>
+    <div class="player">Player 6 <span class="role">Shapeshifter</span></div>
+    <div class="player">Player 7 <span class="role">Phantom</span></div>
+    <div class="player">Player 8 <span class="role">Viper</span></div>
+    <div class="player">Player 9 <span class="role">Detective</span></div>
+  </div>
 
-        <div>
-            <h2>AMONG US HUB</h2>
-            <div class="version">BLUE EDITION • V5.0</div>
-        </div>
-
-    </div>
-
-    <div class="tabs">
-
-        <button class="tab active"
-            onclick="openTab('home',this)">HOME</button>
-
-        <button class="tab"
-            onclick="openTab('esp',this)">ROLE ESP</button>
-
-        <button class="tab"
-            onclick="openTab('hitbox',this)">HITBOX</button>
-
-        <button class="tab"
-            onclick="openTab('settings',this)">SETTINGS</button>
-
-    </div>
-
-    <div class="content">
-
-        <!-- HOME -->
-
-        <div class="page active" id="home">
-
-            <div class="section">WELCOME</div>
-
-            <div class="panel">
-                <h3>Host Menu V5</h3>
-
-                <p style="color:#9ebce0;font-size:12px">
-                    Welcome to the blue edition.
-                </p>
-
-                <p style="color:#58aaff;font-size:12px">
-                    Interface Version 5.0
-                </p>
-            </div>
-
-            <div class="section">QUICK SETTINGS</div>
-
-            <div class="option">
-                <span>Role ESP demo</span>
-                <button class="switch active"
-                    onclick="toggle(this)"></button>
-            </div>
-
-            <div class="option">
-                <span>Hitbox visualizer</span>
-                <button class="switch active"
-                    onclick="toggle(this)"></button>
-            </div>
-
-            <div class="status" id="homeStatus">
-                All systems ready.
-            </div>
-
-        </div>
-
-        <!-- ROLE ESP -->
-
-        <div class="page" id="esp">
-
-            <div class="section">ROLE ESP DEMONSTRATION</div>
-
-            <div class="option">
-                <span>Show role list</span>
-                <button class="switch active"
-                    onclick="toggleRoleList(this)"></button>
-            </div>
-
-            <div class="panel" id="roleList">
-
-                <div class="player">
-                    <span>You</span>
-                    <span class="role impostor">Impostor</span>
-                </div>
-
-                <div class="player">
-                    <span>Player 2</span>
-                    <span class="role scientist">Scientist</span>
-                </div>
-
-                <div class="player">
-                    <span>Player 3</span>
-                    <span class="role crewmate">Crewmate</span>
-                </div>
-
-                <div class="player">
-                    <span>Player 4</span>
-                    <span class="role detective">Detective</span>
-                </div>
-
-                <div class="player">
-                    <span>Player 5</span>
-                    <span class="role engineer">Engineer</span>
-                </div>
-
-            </div>
-
-            <div class="status">
-                Sample roles only. Not connected to Among Us.
-            </div>
-
-        </div>
-
-        <!-- HITBOX -->
-
-        <div class="page" id="hitbox">
-
-            <div class="section">HITBOX VISUALIZER</div>
-
-            <div class="panel">
-
-                <div style="display:flex;justify-content:space-between">
-                    <span>Demo radius</span>
-                    <span id="radiusValue"
-                        style="color:#64adff;font-weight:bold">50</span>
-                </div>
-
-                <input class="slider"
-                    id="radius"
-                    type="range"
-                    min="10"
-                    max="100"
-                    value="50"
-                    oninput="updateRadius()">
-
-                <div class="range-demo">
-                    <div class="circle" id="rangeCircle">
-                        DEMO
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="status">
-                Visual radius demonstration only.
-            </div>
-
-        </div>
-
-        <!-- SETTINGS -->
-
-        <div class="page" id="settings">
-
-            <div class="section">MENU SETTINGS</div>
-
-            <div class="option">
-                <span>Menu animations</span>
-                <button class="switch active"
-                    onclick="toggle(this)"></button>
-            </div>
-
-            <div class="option">
-                <span>Blue theme</span>
-                <button class="switch active"
-                    onclick="toggle(this)"></button>
-            </div>
-
-            <button class="action"
-                onclick="resetSettings()">
-                RESET SETTINGS
-            </button>
-
-            <div class="status" id="settingsStatus">
-                Settings loaded.
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="footer">
-        AMONG US HUB • BLUE EDITION
-    </div>
+  <button class="close" onclick="closeMenu()">CLOSE MENU</button>
 
 </div>
 
 <script>
-
+const floatButton = document.getElementById("floatButton");
 const menu = document.getElementById("menu");
-
-function toggleMenu() {
-    menu.classList.toggle("closed");
-}
-
-function openTab(id,button) {
-
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
-    });
-
-    document.querySelectorAll(".tab").forEach(tab => {
-        tab.classList.remove("active");
-    });
-
-    document.getElementById(id).classList.add("active");
-    button.classList.add("active");
-}
-
-function toggle(button) {
-    button.classList.toggle("active");
-}
-
-function toggleRoleList(button) {
-
-    button.classList.toggle("active");
-
-    document.getElementById("roleList").style.display =
-        button.classList.contains("active")
-        ? "block" : "none";
-}
-
-function updateRadius() {
-
-    const value = document.getElementById("radius").value;
-
-    document.getElementById("radiusValue").textContent = value;
-
-    const size = 35 + Number(value) * 0.7;
-
-    document.getElementById("rangeCircle").style.width =
-        size + "px";
-
-    document.getElementById("rangeCircle").style.height =
-        size + "px";
-}
-
-function resetSettings() {
-
-    document.querySelectorAll(".switch").forEach(button => {
-        button.classList.remove("active");
-    });
-
-    document.getElementById("radius").value = 50;
-
-    updateRadius();
-
-    document.getElementById("settingsStatus").textContent =
-        "Settings reset.";
-}
-
-// DRAGGABLE HUB
-
-const header = document.getElementById("header");
+const espToggle = document.getElementById("espToggle");
+const players = document.getElementById("players");
+const status = document.getElementById("status");
 
 let dragging = false;
-let startX = 0;
-let startY = 0;
-let originalX = 0;
-let originalY = 0;
+let moved = false;
+let startX, startY, initialX, initialY;
 
-header.addEventListener("pointerdown",function(e) {
+floatButton.addEventListener("pointerdown", e => {
+  dragging = true;
+  moved = false;
 
-    dragging = true;
+  startX = e.clientX;
+  startY = e.clientY;
 
-    startX = e.clientX;
-    startY = e.clientY;
+  const rect = floatButton.getBoundingClientRect();
+  initialX = rect.left;
+  initialY = rect.top;
 
-    const rect = menu.getBoundingClientRect();
-
-    originalX = rect.left;
-    originalY = rect.top;
-
-    header.setPointerCapture(e.pointerId);
+  floatButton.setPointerCapture(e.pointerId);
 });
 
-header.addEventListener("pointermove",function(e) {
+floatButton.addEventListener("pointermove", e => {
+  if (!dragging) return;
 
-    if (!dragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
 
-    let x = originalX + e.clientX - startX;
-    let y = originalY + e.clientY - startY;
+  if (Math.abs(dx) + Math.abs(dy) > 5) {
+    moved = true;
+  }
 
-    x = Math.max(0,Math.min(
-        x,window.innerWidth-menu.offsetWidth
-    ));
+  if (moved) {
+    floatButton.style.left =
+      Math.max(0, Math.min(innerWidth - 68, initialX + dx)) + "px";
 
-    y = Math.max(0,Math.min(
-        y,window.innerHeight-50
-    ));
+    floatButton.style.top =
+      Math.max(0, Math.min(innerHeight - 68, initialY + dy)) + "px";
 
-    menu.style.left = x + "px";
-    menu.style.top = y + "px";
+    floatButton.style.right = "auto";
+  }
 });
 
-header.addEventListener("pointerup",function() {
-    dragging = false;
+floatButton.addEventListener("pointerup", () => {
+  dragging = false;
+
+  if (!moved) {
+    menu.classList.toggle("hidden");
+  }
 });
 
-header.addEventListener("pointercancel",function() {
-    dragging = false;
+floatButton.addEventListener("pointercancel", () => {
+  dragging = false;
 });
 
-updateRadius();
+espToggle.addEventListener("change", () => {
+  const enabled = espToggle.checked;
 
+  players.classList.toggle("hidden", !enabled);
+  status.textContent = enabled ? "ESP ON" : "ESP OFF";
+});
+
+function closeMenu() {
+  menu.classList.add("hidden");
+}
 </script>
 
 </body>
